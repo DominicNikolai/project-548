@@ -25,7 +25,6 @@
   let smokeMaterial: MeshLambertMaterial;
   let smokeGeo: PlaneGeometry;
   let smokeParticles: Mesh[] = [];
-
   let clock: Clock;
   let delta: number;
 
@@ -34,13 +33,10 @@
 
   function init(): void {
     clock = new Clock();
-
     renderer = new WebGLRenderer();
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
-
     scene = new Scene();
-
     camera = new PerspectiveCamera(
       75,
       window.innerWidth / window.innerHeight,
