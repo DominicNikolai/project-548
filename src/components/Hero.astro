@@ -1,0 +1,123 @@
+<script>
+  import { baseUrl } from '@/utils/functions';
+import {
+  Scene,
+  PerspectiveCamera,
+  WebGLRenderer,
+  PlaneGeometry,
+  TextureLoader,
+  AdditiveBlending,
+  DirectionalLight,
+  Clock,
+  Mesh,
+  MeshLambertMaterial
+} from 'three';
+
+let camera: PerspectiveCamera;
+let scene: Scene;
+let renderer: WebGLRenderer;
+
+let text: Mesh;
+let textGeo: PlaneGeometry;
+let textMaterial: MeshLambertMaterial;
+let textTexture: any;
+
+let light: DirectionalLight;
+
+let smokeTexture: any;
+let smokeMaterial: MeshLambertMaterial;
+let smokeGeo: PlaneGeometry;
+
+let smokeParticles: Mesh[] = [];
+
+let clock: Clock;
+let delta: number;
+
+init();
+animate();
+
+function init(): void {
+  clock = new Clock();
+
+  renderer = new WebGLRenderer();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  scene = new Scene();
+
+  camera = new PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    1,
+    10000
+  );
+
+  camera.position.z = 1000;
+  scene.add(camera);
+
+  textGeo = new PlaneGeometry(300, 300);
+
+  textTexture = new TextureLoader().load(baseUrl('/assets/text.webp'));
+
+  textMaterial = new MeshLambertMaterial({
+    map: textTexture,
+    transparent: true,
+    blending: AdditiveBlending
+  });
+
+  text = new Mesh(textGeo, textMaterial);
+  text.position.z = 800;
+  scene.add(text);
+
+  light = new DirectionalLight(0xffffff, 1.5);
+  light.position.set(-1, 0, 1);
+  scene.add(light);
+
+  smokeTexture = new TextureLoader().load(
+    baseUrl('/assets/smok3-element.webp')
+  );
+
+  smokeMaterial = new MeshLambertMaterial({
+    map: smokeTexture,
+    transparent: true
+  });
+
+  smokeGeo = new PlaneGeometry(300, 300);
+
+  for (let p = 0; p < 150; p++) {
+    const particle = new Mesh(smokeGeo, smokeMaterial);
+
+    particle.position.set(
+      Math.random() * 500 - 250,
+      Math.random() * 500 - 250,
+      Math.random() * 1000 - 100
+    );
+
+    particle.rotation.z = Math.random() * Math.PI * 2;
+
+    scene.add(particle);
+    smokeParticles.push(particle);
+  }
+}
+
+function animate(): void {
+  requestAnimationFrame(animate);
+
+  delta = clock.getDelta();
+
+  evolveSmoke();
+  render();
+}
+
+function evolveSmoke(): void {
+  let sp = smokeParticles.length;
+
+  while (sp--) {
+    smokeParticles[sp].rotation.z += delta * 0.2;
+  }
+}
+
+function render(): void {
+  renderer.render(scene, camera);
+}
+</script>
